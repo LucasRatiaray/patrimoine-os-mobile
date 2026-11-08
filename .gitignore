@@ -39,3 +39,14 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Tests
+coverage/
+
+# Variables locales
+.env
+.env.local
+
+# Projets natifs générés (Continuous Native Generation)
+/android
+/ios
