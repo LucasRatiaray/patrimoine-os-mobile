@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import { cancelIncident, fetchIncident, uploadIncidentAttachments } from '../../../api/tenant';
 import { PhotoPicker } from '../../../components/PhotoPicker';
 import { Button } from '../../../components/ui/Button';
@@ -16,6 +16,7 @@ import { API_URL } from '../../../config/env';
 import { canTenantCancel, isIncidentClosed } from '../../../features/incidents/incidentOptions';
 import { useAsync } from '../../../hooks/useAsync';
 import { getApiErrorMessage } from '../../../lib/apiError';
+import { confirmAction } from '../../../lib/confirm';
 import type { LocalFile } from '../../../lib/attachments';
 import { formatDate, formatFileSize, formatTime } from '../../../lib/format';
 import { useAuthStore } from '../../../store/authStore';
@@ -87,23 +88,24 @@ export default function IncidentDetailScreen() {
     }
   }
 
-  function confirmCancel() {
-    Alert.alert('Annuler le signalement ?', 'Votre bailleur sera informé de l’annulation.', [
-      { text: 'Non', style: 'cancel' },
-      {
-        text: 'Oui, annuler',
-        style: 'destructive',
-        onPress: () => {
-          setBusy('cancel');
-          cancelIncident(id)
-            .then((updated) => setData(() => updated))
-            .catch((err: unknown) =>
-              setActionError(getApiErrorMessage(err, 'L’annulation a échoué.')),
-            )
-            .finally(() => setBusy(null));
-        },
-      },
-    ]);
+  async function confirmCancel() {
+    const confirmed = await confirmAction({
+      title: 'Annuler le signalement ?',
+      message: 'Votre bailleur sera informé de l’annulation.',
+      confirmLabel: 'Oui, annuler',
+      cancelLabel: 'Non',
+      destructive: true,
+    });
+    if (!confirmed) return;
+    setBusy('cancel');
+    try {
+      const updated = await cancelIncident(id);
+      setData(() => updated);
+    } catch (err) {
+      setActionError(getApiErrorMessage(err, 'L’annulation a échoué.'));
+    } finally {
+      setBusy(null);
+    }
   }
 
   const closed = isIncidentClosed(incident);
@@ -179,7 +181,7 @@ export default function IncidentDetailScreen() {
         <Button
           label="Annuler le signalement"
           variant="danger"
-          onPress={confirmCancel}
+          onPress={() => void confirmCancel()}
           loading={busy === 'cancel'}
         />
       ) : null}

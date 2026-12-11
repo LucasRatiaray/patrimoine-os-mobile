@@ -32,7 +32,8 @@ export function Button({
   const colors: Record<ButtonVariant, { bg: string; fg: string; border: string }> = {
     primary: { bg: theme.brand, fg: theme.onBrand, border: theme.brand },
     secondary: { bg: theme.bgCard, fg: theme.brand, border: theme.brand },
-    danger: { bg: theme.danger, fg: '#FFFFFF', border: theme.danger },
+    // En sombre, le rouge est clair : texte foncé pour garder un contraste AA.
+    danger: { bg: theme.danger, fg: theme.isDark ? theme.bgPage : '#FFFFFF', border: theme.danger },
     ghost: { bg: 'transparent', fg: theme.brand, border: 'transparent' },
   };
   const c = colors[variant];
