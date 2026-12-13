@@ -35,8 +35,18 @@ jobs:
       - name: Tests (unitaires, fonctionnels, interface)
         run: npm run test:coverage
 
+      # Expo publie des correctifs du SDK sans prévenir : comparer les versions
+      # installées aux dernières publiées ferait échouer la CI sans changement
+      # de code. Tous les autres contrôles d'expo-doctor restent bloquants.
       - name: Expo doctor
         run: npx expo-doctor
+        env:
+          EXPO_DOCTOR_SKIP_DEPENDENCY_VERSION_CHECK: '1'
+
+      # Signale (sans bloquer) les versions à réaligner : npx expo install --fix
+      - name: Versions du SDK Expo
+        run: npx expo install --check
+        continue-on-error: true
 
       # Vérifie que l'app s'empaquette pour Android (routes, imports natifs).
       - name: Bundle Android
