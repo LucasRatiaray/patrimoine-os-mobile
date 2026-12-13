@@ -1,4 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 
 /**
  * Le refresh token est conservé dans le trousseau iOS / Keystore Android
@@ -10,14 +11,31 @@ const options: SecureStore.SecureStoreOptions = {
   keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
 };
 
+/**
+ * Aperçu web (`npm run web`) : pas de trousseau dans un navigateur. On garde le
+ * jeton en mémoire plutôt que dans localStorage, lisible par tout script de la
+ * page ; la session ne survit donc pas à un rechargement.
+ */
+const memory = new Map<string, string>();
+const isWeb = Platform.OS === 'web';
+
 export const secureStorage = {
-  getRefreshToken(): Promise<string | null> {
+  async getRefreshToken(): Promise<string | null> {
+    if (isWeb) return memory.get(REFRESH_TOKEN_KEY) ?? null;
     return SecureStore.getItemAsync(REFRESH_TOKEN_KEY, options);
   },
-  setRefreshToken(token: string): Promise<void> {
-    return SecureStore.setItemAsync(REFRESH_TOKEN_KEY, token, options);
+  async setRefreshToken(token: string): Promise<void> {
+    if (isWeb) {
+      memory.set(REFRESH_TOKEN_KEY, token);
+      return;
+    }
+    await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, token, options);
   },
-  clearRefreshToken(): Promise<void> {
-    return SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY, options);
+  async clearRefreshToken(): Promise<void> {
+    if (isWeb) {
+      memory.delete(REFRESH_TOKEN_KEY);
+      return;
+    }
+    await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY, options);
   },
 };

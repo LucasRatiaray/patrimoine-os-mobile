@@ -1,25 +1,30 @@
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import { routeForNotification, type NotificationData } from './notificationRoute';
 import { registerForPushNotifications, type PushStatus } from './pushRegistration';
 
+// Pas de notifications push dans un navigateur (aperçu `npm run web`).
+const supported = Platform.OS !== 'web';
+
 // Application ouverte : la notification s'affiche quand même en bandeau.
-Notifications.setNotificationHandler({
-  handleNotification: () =>
-    Promise.resolve({
-      shouldShowBanner: true,
-      shouldShowList: true,
-      shouldPlaySound: true,
-      shouldSetBadge: false,
-    }),
-});
+if (supported)
+  Notifications.setNotificationHandler({
+    handleNotification: () =>
+      Promise.resolve({
+        shouldShowBanner: true,
+        shouldShowList: true,
+        shouldPlaySound: true,
+        shouldSetBadge: false,
+      }),
+  });
 
 /**
  * Inscrit l'appareil aux notifications une fois connecté, et ouvre l'écran
  * concerné quand l'utilisateur touche une notification (app ouverte ou fermée).
  */
-export function usePushNotifications(): PushStatus | null {
+function useNativePushNotifications(): PushStatus | null {
   const [status, setStatus] = useState<PushStatus | null>(null);
   const response = Notifications.useLastNotificationResponse();
 
@@ -50,3 +55,8 @@ export function usePushNotifications(): PushStatus | null {
 
   return status;
 }
+
+/** La plateforme ne change pas en cours d'exécution : l'ordre des hooks reste stable. */
+export const usePushNotifications: () => PushStatus | null = supported
+  ? useNativePushNotifications
+  : () => 'unsupported';

@@ -48,13 +48,18 @@ function colorsFor(tone: Tone, theme: Palette) {
   }
 }
 
+/** « en retard » → « En retard » (`textTransform: 'capitalize'` mettrait une majuscule à chaque mot). */
+export function capitalizeFirst(label: string): string {
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
 /** Le statut est porté par le texte, la couleur n'est qu'un renfort (WCAG 1.4.1). */
 export function StatusBadge({ label, tone }: { label: string; tone: Tone }) {
   const theme = useTheme();
   const c = colorsFor(tone, theme);
   return (
     <View style={[styles.badge, { backgroundColor: c.bg, borderColor: c.fg }]}>
-      <Text style={[styles.text, { color: c.fg }]}>{label}</Text>
+      <Text style={[styles.text, { color: c.fg }]}>{capitalizeFirst(label)}</Text>
     </View>
   );
 }
@@ -67,5 +72,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
   },
-  text: { fontSize: fontSize.xs, fontWeight: '700', textTransform: 'capitalize' },
+  text: { fontSize: fontSize.xs, fontWeight: '700' },
 });

@@ -11,6 +11,7 @@ Application native de l’espace **locataire** de PatrimoineOS, réalisée pour 
 | Mot de passe oublié | Envoi du lien de réinitialisation (rappel : changement exigé tous les 60 jours) |
 | Accueil | Logement, loyer et charges, impayés, prochaine échéance |
 | Quittances | Génération du PDF **sur l’appareil** (expo-print) et partage |
+| Dossier candidat | Annonces publiées, dépôt d’un dossier avec justificatifs (photo, galerie ou PDF), suivi de la réponse, retrait |
 | Incidents | Signalement avec **photos (appareil photo ou galerie)**, suivi, annulation |
 | Messagerie | Conversation avec le bailleur, **temps réel** via Socket.IO |
 | Notifications push | Nouveau message, suivi d’incident, rappel de loyer ; le toucher ouvre le bon écran |
@@ -47,8 +48,11 @@ npm start              # QR code à scanner avec Expo Go ; « a » pour Android,
 | Simulateur iOS | `http://localhost:3000/api/v1` |
 | Téléphone physique | `http://<IP locale du PC>:3000/api/v1` (même réseau Wi-Fi) |
 
-Aperçu rapide dans un navigateur : `npm run web` (le trousseau sécurisé n’existant pas sur le
-web, la session n’y est pas conservée entre deux rechargements).
+Aperçu rapide dans un navigateur : `npm run web`. Limites de l’aperçu : la session est gardée
+en mémoire (pas de trousseau dans un navigateur, elle ne survit pas à un rechargement), pas de
+notifications push, et l’API doit autoriser l’origine de l’aperçu
+(`CORS_ORIGIN=http://localhost:8081` au lancement de l’API). Sur téléphone, rien de tout cela
+n’est nécessaire.
 
 ## Scripts
 

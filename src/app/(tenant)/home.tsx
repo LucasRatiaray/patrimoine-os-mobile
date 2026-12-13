@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
+import { fetchApplications } from '../../api/applications';
 import { fetchMyRents, fetchPortalOverview } from '../../api/tenant';
 import { Button } from '../../components/ui/Button';
 import { Banner, Card, Loading, Row, Screen } from '../../components/ui/Layout';
@@ -17,8 +18,13 @@ import { useAuthStore } from '../../store/authStore';
 import { spacing } from '../../theme/tokens';
 
 async function loadHome() {
-  const [overview, rents] = await Promise.all([fetchPortalOverview(), fetchMyRents()]);
-  return { overview, rents };
+  const [overview, rents, applications] = await Promise.all([
+    fetchPortalOverview(),
+    fetchMyRents(),
+    // Secondaire : un échec ici ne doit pas masquer le reste de l'accueil.
+    fetchApplications().catch(() => []),
+  ]);
+  return { overview, rents, applications };
 }
 
 export default function TenantHomeScreen() {
@@ -33,6 +39,7 @@ export default function TenantHomeScreen() {
   const lease = data ? currentLease(data.overview.leases) : null;
   const late = data ? outstandingRents(data.rents) : [];
   const upcoming = data ? nextRent(data.rents) : null;
+  const pendingApplications = data?.applications.filter((a) => a.status === 'pending').length ?? 0;
 
   return (
     <Screen refreshing={refreshing} onRefresh={() => void reload()}>
@@ -44,6 +51,27 @@ export default function TenantHomeScreen() {
           tone="info"
           message="Aucun bail n’est encore relié à votre compte. Demandez à votre bailleur d’utiliser votre adresse e-mail lorsqu’il crée votre fiche locataire."
         />
+      ) : null}
+
+      {!lease && data ? (
+        <Card>
+          <Subheading>Vous cherchez un logement ?</Subheading>
+          <Body>
+            Consultez les annonces des propriétaires et déposez votre dossier de location depuis
+            votre téléphone.
+          </Body>
+          {pendingApplications > 0 ? (
+            <Muted>
+              {pendingApplications} dossier{pendingApplications > 1 ? 's' : ''} en attente de
+              réponse
+            </Muted>
+          ) : null}
+          <Button
+            label="Voir les annonces et mes dossiers"
+            onPress={() => router.push('/applications')}
+            style={styles.cardButton}
+          />
+        </Card>
       ) : null}
 
       {lease ? (
@@ -109,6 +137,15 @@ export default function TenantHomeScreen() {
             variant="secondary"
             onPress={() => router.push('/chat')}
           />
+          <Button
+            label={
+              pendingApplications > 0
+                ? `Mes candidatures (${pendingApplications} en attente)`
+                : 'Annonces et candidatures'
+            }
+            variant="ghost"
+            onPress={() => router.push('/applications')}
+          />
         </View>
       ) : null}
     </Screen>
@@ -120,4 +157,5 @@ const styles = StyleSheet.create({
   value: { fontWeight: '700' },
   line: { marginTop: spacing.xs },
   actions: { gap: spacing.sm },
+  cardButton: { marginTop: spacing.sm },
 });
