@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router/js-tabs';
 import type { ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
+import { NotificationBell } from '../../components/NotificationBell';
 import { usePushNotifications } from '../../features/notifications/usePushNotifications';
 import { useTheme } from '../../theme/useTheme';
 
@@ -33,6 +34,7 @@ export default function TenantTabsLayout() {
         tabBarInactiveTintColor: theme.textSecondary,
         tabBarStyle: { backgroundColor: theme.bgCard, borderTopColor: theme.border },
         headerStyle: { backgroundColor: theme.bgCard },
+        headerRight: () => <NotificationBell />,
         headerTintColor: theme.textPrimary,
         sceneStyle: { backgroundColor: theme.bgPage },
       }}
