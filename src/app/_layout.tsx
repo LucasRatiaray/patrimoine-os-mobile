@@ -1,9 +1,10 @@
-import { Stack } from 'expo-router';
+import { Stack, router, useRootNavigationState, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { restoreSession } from '../api/auth';
 import { Loading } from '../components/ui/Layout';
 import { useAuthStore } from '../store/authStore';
+import { useThemeStore } from '../store/themeStore';
 import { useTheme } from '../theme/useTheme';
 
 export default function RootLayout() {
@@ -12,8 +13,23 @@ export default function RootLayout() {
   const theme = useTheme();
 
   useEffect(() => {
+    void useThemeStore.getState().restore();
     void restoreSession();
   }, []);
+
+  // Après une connexion (mot de passe, lien magique, reprise de session), on quitte
+  // l'écran de connexion. Fait ici, une fois les gardes ci-dessous mises à jour :
+  // une redirection depuis l'écran d'entrée partait trop tôt (expo-router 58.1)
+  // et l'utilisateur restait sur une page vide.
+  const segments = useSegments();
+  const navigationReady = Boolean(useRootNavigationState()?.key);
+  useEffect(() => {
+    if (!navigationReady || status !== 'signedIn') return;
+    // `segments` est vide sur l'écran d'entrée « / ».
+    const first = (segments as string[])[0];
+    const onEntryScreen = first === undefined || first === '(auth)';
+    if (onEntryScreen) router.replace(role === 'TENANT' ? '/home' : '/owner');
+  }, [navigationReady, status, role, segments]);
 
   if (status === 'loading') {
     return <Loading label="Ouverture de votre session…" />;
@@ -23,7 +39,8 @@ export default function RootLayout() {
 
   return (
     <>
-      <StatusBar style="auto" />
+      {/* Icônes de la barre d'état lisibles sur le fond de l'app, pas sur celui du téléphone. */}
+      <StatusBar style={theme.isDark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: theme.bgCard },

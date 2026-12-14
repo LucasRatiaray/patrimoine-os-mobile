@@ -4,6 +4,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { Image, Linking, StyleSheet, View } from 'react-native';
 import { disableTwoFactor, enableTwoFactor, fetchMe, logout, setupTwoFactor } from '../../api/auth';
+import { AppearanceSection } from '../../components/AppearanceSection';
 import { Button } from '../../components/ui/Button';
 import { Banner, Card, Row, Screen } from '../../components/ui/Layout';
 import { StatusBadge } from '../../components/ui/StatusBadge';
@@ -211,6 +212,8 @@ export default function ProfileScreen() {
       <TwoFactorSection />
 
       <NotificationsSection />
+
+      <AppearanceSection />
 
       <Card>
         <Subheading>Informations légales</Subheading>
