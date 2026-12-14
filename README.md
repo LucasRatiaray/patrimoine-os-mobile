@@ -4,6 +4,13 @@ Application native de l’espace **locataire** de PatrimoineOS, réalisée pour 
 « Application Android et iOS » du projet annuel. Elle consomme la même API NestJS que le site web
 (`patrimoine-os-api`).
 
+| Dépôt | Rôle |
+| :--- | :--- |
+| [patrimoine-os-api](https://github.com/LucasRatiaray/patrimoine-os-api) | API NestJS, base PostgreSQL, e-mails, WebSocket |
+| [patrimoine-os-web](https://github.com/LucasRatiaray/patrimoine-os-web) | site web React |
+| **patrimoine-os-mobile** (ce dépôt) | application Android / iOS de l’espace locataire |
+| [patrimoine-os-e2e](https://github.com/Nasraoui1/patrimoine-os-e2e) | tests de bout en bout (Playwright) |
+
 | Fonctionnalité | Détail |
 | :--- | :--- |
 | Connexion | E-mail + mot de passe, **lien magique**, **2FA TOTP** (code à 6 chiffres) |
@@ -30,10 +37,13 @@ patrimoine n'étant pas encore disponible sur mobile.
 
 ## Démarrage
 
-Prérequis : Node.js 22, l’API `patrimoine-os-api` lancée, et l’application **Expo Go** sur le
-téléphone (ou un émulateur Android / simulateur iOS).
+Prérequis : Node.js 22 ou plus récent, l’API lancée (voir le
+[README de patrimoine-os-api](https://github.com/LucasRatiaray/patrimoine-os-api#démarrage-en-local),
+données de démonstration comprises), et l’application **Expo Go** sur le téléphone (ou un
+émulateur Android / simulateur iOS).
 
 ```bash
+git clone https://github.com/LucasRatiaray/patrimoine-os-mobile.git
 cd patrimoine-os-mobile
 npm install
 cp .env.example .env   # puis ajuster EXPO_PUBLIC_API_URL
@@ -53,6 +63,28 @@ en mémoire (pas de trousseau dans un navigateur, elle ne survit pas à un recha
 notifications push, et l’API doit autoriser l’origine de l’aperçu
 (`CORS_ORIGIN=http://localhost:8081` au lancement de l’API). Sur téléphone, rien de tout cela
 n’est nécessaire.
+
+### Comptes de démonstration
+
+Créés par `npm run seed` côté API (mot de passe : celui passé dans `SEED_PASSWORD`) :
+
+| Compte | Ce qu’on voit |
+| :--- | :--- |
+| `chloe.bernard@patrimoine-os.example` | locataire : logement, quittances, incident en cours, messagerie |
+| `lucas.martin@patrimoine-os.example` | locataire avec un loyer en retard |
+| `candidat@patrimoine-os.example` | candidat : annonces et dossier en attente |
+
+Un compte propriétaire (`proprietaire@patrimoine-os.example`) est redirigé vers le site web.
+
+### Dépannage
+
+| Symptôme | Cause et solution |
+| :--- | :--- |
+| « Serveur injoignable » / délai dépassé | API arrêtée, ou mauvaise adresse dans `EXPO_PUBLIC_API_URL` pour la cible (tableau ci-dessus) ; relancer `npm start` après modification de `.env` |
+| Rien ne répond sur un téléphone physique | téléphone et PC doivent être sur le même Wi-Fi ; autoriser Node.js dans le pare-feu de Windows (réseau privé) ; l’API doit écouter sur `0.0.0.0` (`HOST` de l’API) |
+| Le QR code ne s’ouvre pas | lancer `npx expo start --tunnel` (passe par Internet) |
+| Aperçu web bloqué par CORS | ajouter `http://localhost:8081` à `CORS_ORIGIN` de l’API (déjà présent dans son `.env.example`) |
+| Pas de notification push | normal dans Expo Go et sur simulateur : il faut une build sur un vrai téléphone (voir plus bas) |
 
 ## Scripts
 
