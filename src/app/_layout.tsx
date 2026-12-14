@@ -2,6 +2,8 @@ import { Stack, router, useRootNavigationState, useSegments } from 'expo-router'
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { restoreSession } from '../api/auth';
+import { StyleSheet, View } from 'react-native';
+import { BrandLogo } from '../components/BrandLogo';
 import { Loading } from '../components/ui/Layout';
 import { useAuthStore } from '../store/authStore';
 import { useThemeStore } from '../store/themeStore';
@@ -32,7 +34,12 @@ export default function RootLayout() {
   }, [navigationReady, status, role, segments]);
 
   if (status === 'loading') {
-    return <Loading label="Ouverture de votre session…" />;
+    return (
+      <View style={[styles.boot, { backgroundColor: theme.bgPage }]}>
+        <BrandLogo width={180} />
+        <Loading label="Ouverture de votre session…" />
+      </View>
+    );
   }
 
   const signedIn = status === 'signedIn';
@@ -64,3 +71,7 @@ export default function RootLayout() {
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  boot: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+});

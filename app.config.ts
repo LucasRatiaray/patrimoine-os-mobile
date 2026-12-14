@@ -29,7 +29,8 @@ const config: ExpoConfig = {
   android: {
     package: 'fr.patrimoineos.mobile',
     adaptiveIcon: {
-      backgroundColor: '#4F46E5',
+      // Fond blanc : le logo (marine et vert) reste lisible dans toutes les formes d'icône.
+      backgroundColor: '#FFFFFF',
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
@@ -54,6 +55,15 @@ const config: ExpoConfig = {
     'expo-router',
     'expo-secure-store',
     'expo-status-bar',
+    [
+      'expo-splash-screen',
+      {
+        image: './assets/splash-icon.png',
+        imageWidth: 220,
+        resizeMode: 'contain',
+        backgroundColor: '#FFFFFF',
+      },
+    ],
     'expo-sharing',
     [
       'expo-notifications',

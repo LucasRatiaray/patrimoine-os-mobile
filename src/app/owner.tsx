@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { logout } from '../api/auth';
+import { BrandLogo } from '../components/BrandLogo';
 import { Button } from '../components/ui/Button';
 import { Card, Screen } from '../components/ui/Layout';
 import { Body, Heading } from '../components/ui/Typography';
@@ -12,6 +13,7 @@ export default function OwnerNoticeScreen() {
 
   return (
     <Screen>
+      <BrandLogo width={140} />
       <Card>
         <Heading>Bonjour {user?.firstName}</Heading>
         <Body>
