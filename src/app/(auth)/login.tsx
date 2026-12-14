@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { login } from '../../api/auth';
+import { BrandLogo } from '../../components/BrandLogo';
 import { Button } from '../../components/ui/Button';
 import { Banner, Card, Screen } from '../../components/ui/Layout';
 import { TextField } from '../../components/ui/TextField';
-import { Body, Heading } from '../../components/ui/Typography';
+import { Body } from '../../components/ui/Typography';
 import { getApiErrorMessage, isTwoFactorRequired } from '../../lib/apiError';
 import { isTotpCode, isValidEmail } from '../../lib/password';
 import { spacing } from '../../theme/tokens';
@@ -50,8 +51,10 @@ export default function LoginScreen() {
     <SafeAreaView edges={['top']} style={[styles.flex, { backgroundColor: theme.bgPage }]}>
       <Screen>
         <View style={styles.header}>
-          <Heading>PatrimoineOS</Heading>
-          <Body>Votre logement, vos quittances et votre bailleur au même endroit.</Body>
+          <BrandLogo width={180} />
+          <Body style={styles.tagline}>
+            Votre logement, vos quittances et votre bailleur au même endroit.
+          </Body>
         </View>
 
         <Card>
@@ -141,7 +144,8 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  header: { marginTop: spacing.xl, marginBottom: spacing.sm },
+  header: { marginTop: spacing.xl, marginBottom: spacing.sm, gap: spacing.sm },
+  tagline: { textAlign: 'center' },
   gap: { height: spacing.sm },
   links: { gap: spacing.sm },
 });
