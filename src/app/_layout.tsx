@@ -63,6 +63,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tenant)" options={{ headerShown: false }} />
           {/* Candidatures : par-dessus les onglets, ouvertes depuis l'accueil. */}
           <Stack.Screen name="applications" options={{ headerShown: false }} />
+          <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
         </Stack.Protected>
         <Stack.Protected guard={signedIn && role !== 'TENANT'}>
           <Stack.Screen name="owner" options={{ title: 'PatrimoineOS' }} />

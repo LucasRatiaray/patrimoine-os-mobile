@@ -23,6 +23,10 @@ export function routeForNotification(data: NotificationData | undefined): Href |
         : '/incidents';
     case 'rent':
       return '/receipts';
+    case 'application':
+      return isId(data.applicationId)
+        ? { pathname: '/applications/[id]', params: { id: data.applicationId } }
+        : '/applications';
     default:
       return null;
   }
