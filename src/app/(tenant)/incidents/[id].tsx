@@ -97,6 +97,7 @@ export default function IncidentDetailScreen() {
       destructive: true,
     });
     if (!confirmed) return;
+    setActionError(null);
     setBusy('cancel');
     try {
       const updated = await cancelIncident(id);
