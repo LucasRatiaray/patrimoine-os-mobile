@@ -39,6 +39,7 @@ export default function ConversationScreen() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const list = useRef<FlatList<ChatMessage>>(null);
 
   useEffect(() => {
@@ -49,10 +50,13 @@ export default function ConversationScreen() {
         setMessages((current) => mergeMessages(current, history));
         setActive(conversations.find((c) => c.id === id)?.active ?? true);
         setError(null);
+        setLoadFailed(false);
         markConversationRead(id).catch(() => undefined);
       })
       .catch((err: unknown) => {
-        if (!cancelled) setError(getApiErrorMessage(err, 'Impossible de charger la conversation.'));
+        if (cancelled) return;
+        setError(getApiErrorMessage(err, 'Impossible de charger la conversation.'));
+        setLoadFailed(true);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -76,7 +80,8 @@ export default function ConversationScreen() {
     try {
       const sent = await sendMessage(id, content);
       setMessages((current) => mergeMessages(current, [sent]));
-      setDraft('');
+      // Le champ reste actif pendant l'envoi : garder ce qui a été écrit entre-temps.
+      setDraft((current) => (current === draft ? '' : current));
     } catch (err) {
       setError(getApiErrorMessage(err, 'Le message n’a pas pu être envoyé.'));
     } finally {
@@ -102,9 +107,11 @@ export default function ConversationScreen() {
             contentContainerStyle={styles.list}
             onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
             ListEmptyComponent={
-              <Text style={[styles.empty, { color: theme.textSecondary }]}>
-                Aucun message pour l’instant. Écrivez le premier !
-              </Text>
+              loadFailed ? undefined : (
+                <Text style={[styles.empty, { color: theme.textSecondary }]}>
+                  Aucun message pour l’instant. Écrivez le premier !
+                </Text>
+              )
             }
             renderItem={({ item }) => {
               const own = isOwnMessage(item, userId);

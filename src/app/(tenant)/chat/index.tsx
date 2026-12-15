@@ -1,5 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useRef } from 'react';
+import { router } from 'expo-router';
 import { Pressable, StyleSheet } from 'react-native';
 import { useChatSocket } from '../../../api/chatSocket';
 import { fetchConversations } from '../../../api/tenant';
@@ -7,8 +6,15 @@ import { Banner, Card, EmptyState, Loading, Row, Screen } from '../../../compone
 import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { Body, Muted, Subheading } from '../../../components/ui/Typography';
 import { useAsync } from '../../../hooks/useAsync';
+import { useReloadOnFocus } from '../../../hooks/useReloadOnFocus';
 import { formatDate } from '../../../lib/format';
 import { spacing } from '../../../theme/tokens';
+
+/** « 1 non lu », « 3 messages non lus ». */
+function unreadLabel(count: number, noun = ''): string {
+  const plural = count > 1 ? 's' : '';
+  return `${count} ${noun ? `${noun}${plural} ` : ''}non lu${plural}`;
+}
 
 export default function ConversationListScreen() {
   const { data, error, loading, refreshing, reload } = useAsync(
@@ -16,16 +22,7 @@ export default function ConversationListScreen() {
     'Impossible de charger vos conversations.',
   );
 
-  const firstFocus = useRef(true);
-  useFocusEffect(
-    useCallback(() => {
-      if (firstFocus.current) {
-        firstFocus.current = false;
-        return;
-      }
-      void reload();
-    }, [reload]),
-  );
+  useReloadOnFocus(reload);
 
   // Un nouveau message met à jour les compteurs de non-lus.
   useChatSocket(() => void reload());
@@ -46,7 +43,9 @@ export default function ConversationListScreen() {
           key={conversation.id}
           accessibilityRole="button"
           accessibilityLabel={`Conversation avec ${conversation.counterpartName}, ${conversation.propertyName}${
-            conversation.unreadCount > 0 ? `, ${conversation.unreadCount} message(s) non lu(s)` : ''
+            conversation.unreadCount > 0
+              ? `, ${unreadLabel(conversation.unreadCount, 'message')}`
+              : ''
           }`}
           onPress={() =>
             router.push({
@@ -59,7 +58,7 @@ export default function ConversationListScreen() {
             <Row>
               <Subheading style={styles.name}>{conversation.counterpartName}</Subheading>
               {conversation.unreadCount > 0 ? (
-                <StatusBadge label={`${conversation.unreadCount} non lu`} tone="info" />
+                <StatusBadge label={unreadLabel(conversation.unreadCount)} tone="info" />
               ) : null}
             </Row>
             <Muted>{conversation.propertyName}</Muted>
