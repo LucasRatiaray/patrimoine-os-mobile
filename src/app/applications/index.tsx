@@ -1,5 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useRef } from 'react';
+import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { fetchApplications, fetchListings } from '../../api/applications';
 import { AuthorizedImage } from '../../components/AuthorizedImage';
@@ -14,6 +13,7 @@ import {
 } from '../../features/applications/applicationRules';
 import { listingCover } from '../../features/applications/listingCover';
 import { useAsync } from '../../hooks/useAsync';
+import { useReloadOnFocus } from '../../hooks/useReloadOnFocus';
 import { formatDate, formatEuros } from '../../lib/format';
 import { radius, spacing } from '../../theme/tokens';
 
@@ -29,16 +29,7 @@ export default function ApplicationsScreen() {
   );
 
   // Retour du formulaire ou du détail : statuts et dossiers à jour.
-  const firstFocus = useRef(true);
-  useFocusEffect(
-    useCallback(() => {
-      if (firstFocus.current) {
-        firstFocus.current = false;
-        return;
-      }
-      void reload();
-    }, [reload]),
-  );
+  useReloadOnFocus(reload);
 
   if (loading) return <Loading />;
 

@@ -1,5 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useRef } from 'react';
+import { router } from 'expo-router';
 import { Pressable, StyleSheet } from 'react-native';
 import { fetchIncidents } from '../../../api/tenant';
 import { Button } from '../../../components/ui/Button';
@@ -12,6 +11,7 @@ import {
 } from '../../../components/ui/StatusBadge';
 import { Body, Muted, Subheading } from '../../../components/ui/Typography';
 import { useAsync } from '../../../hooks/useAsync';
+import { useReloadOnFocus } from '../../../hooks/useReloadOnFocus';
 import { formatDate } from '../../../lib/format';
 import { spacing } from '../../../theme/tokens';
 
@@ -22,17 +22,7 @@ export default function IncidentListScreen() {
   );
 
   // Retour depuis le formulaire ou le détail : la liste reflète les changements.
-  // Le premier focus correspond au chargement initial, déjà fait par useAsync.
-  const firstFocus = useRef(true);
-  useFocusEffect(
-    useCallback(() => {
-      if (firstFocus.current) {
-        firstFocus.current = false;
-        return;
-      }
-      void reload();
-    }, [reload]),
-  );
+  useReloadOnFocus(reload);
 
   if (loading) return <Loading />;
 
