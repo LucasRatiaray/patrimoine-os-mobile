@@ -86,6 +86,7 @@ export default function ApplicationScreen() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={() => void reload()}>
+      {error ? <Banner tone="error" message={error} /> : null}
       {actionError ? <Banner tone="error" message={actionError} /> : null}
       <Card>
         <Row>

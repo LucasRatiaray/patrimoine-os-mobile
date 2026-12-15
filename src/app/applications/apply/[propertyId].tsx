@@ -29,7 +29,12 @@ export default function ApplyScreen() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const update = (patch: Partial<ApplicationDraft>) => setDraft((d) => ({ ...d, ...patch }));
+  /** Met à jour le dossier et retire les erreurs devenues obsolètes. */
+  function update(patch: Partial<ApplicationDraft>, field: keyof DraftErrors) {
+    setDraft((d) => ({ ...d, ...patch }));
+    setErrors((e) => ({ ...e, [field]: undefined }));
+    setError(null);
+  }
 
   async function submit() {
     setError(null);
@@ -62,7 +67,7 @@ export default function ApplyScreen() {
         <TextField
           label="Profession ou situation"
           value={draft.occupation}
-          onChangeText={(occupation) => update({ occupation })}
+          onChangeText={(occupation) => update({ occupation }, 'occupation')}
           placeholder="Ex. : infirmière en CDI, étudiant…"
           maxLength={100}
           error={errors.occupation}
@@ -70,7 +75,7 @@ export default function ApplyScreen() {
         <TextField
           label="Revenus mensuels nets (€)"
           value={draft.monthlyIncome}
-          onChangeText={(monthlyIncome) => update({ monthlyIncome })}
+          onChangeText={(monthlyIncome) => update({ monthlyIncome }, 'monthlyIncome')}
           keyboardType="decimal-pad"
           placeholder="Ex. : 2100"
           error={errors.monthlyIncome}
@@ -78,7 +83,7 @@ export default function ApplyScreen() {
         <TextField
           label="Message au propriétaire (facultatif)"
           value={draft.comment}
-          onChangeText={(comment) => update({ comment })}
+          onChangeText={(comment) => update({ comment }, 'comment')}
           multiline
           maxLength={1000}
           error={errors.comment}
@@ -97,7 +102,7 @@ export default function ApplyScreen() {
             file={draft.documents[category.value]}
             error={errors[category.value]}
             onChange={(file) =>
-              update({ documents: { ...draft.documents, [category.value]: file } })
+              update({ documents: { ...draft.documents, [category.value]: file } }, category.value)
             }
             onPickError={setError}
           />

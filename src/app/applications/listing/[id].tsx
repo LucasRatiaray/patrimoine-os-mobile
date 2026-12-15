@@ -8,6 +8,7 @@ import { Body, Heading, Muted, Subheading } from '../../../components/ui/Typogra
 import { pendingApplicationFor } from '../../../features/applications/applicationRules';
 import { listingPhotos } from '../../../features/applications/listingCover';
 import { useAsync } from '../../../hooks/useAsync';
+import { useReloadOnFocus } from '../../../hooks/useReloadOnFocus';
 import { formatEuros } from '../../../lib/format';
 import { radius, spacing } from '../../../theme/tokens';
 
@@ -19,7 +20,9 @@ async function load() {
 
 export default function ListingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data, error, loading } = useAsync(load, 'Impossible de charger cette annonce.');
+  const { data, error, loading, reload } = useAsync(load, 'Impossible de charger cette annonce.');
+  // Retour après un dépôt : proposer « Voir mon dossier », pas une seconde candidature.
+  useReloadOnFocus(reload);
 
   if (loading) return <Loading />;
   const listing = data?.listings.find((l) => l.id === id);
