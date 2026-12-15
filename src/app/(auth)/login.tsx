@@ -115,6 +115,7 @@ export default function LoginScreen() {
               onPress={() => {
                 setNeedsCode(false);
                 setCode('');
+                setError(null);
               }}
             />
           ) : null}

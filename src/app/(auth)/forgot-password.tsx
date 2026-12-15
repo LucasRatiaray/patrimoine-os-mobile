@@ -15,6 +15,7 @@ export default function ForgotPasswordScreen() {
 
   async function submit() {
     setError(null);
+    setMessage(null);
     if (!isValidEmail(email)) return setError('L’adresse e-mail n’est pas valide.');
     setSubmitting(true);
     try {
